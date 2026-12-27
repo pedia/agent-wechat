@@ -55,6 +55,7 @@ pub(super) const RECORDED: &[(ErrorCode, u16, &str)] = &[
         "account_profile_mismatch",
     ),
     (codes::ACCOUNT_RUNTIME_REQUIRED, 500, "operation_failed"),
+    (codes::ACCOUNT_RUNTIME_STOPPED, 500, "operation_failed"),
     (
         codes::ACCOUNT_SIGN_OUT_REQUIRED,
         409,
@@ -120,6 +121,11 @@ pub(super) const RECORDED: &[(ErrorCode, u16, &str)] = &[
         codes::CHAT_HISTORY_ITEM_REQUIRED,
         409,
         "chat_history_item_required",
+    ),
+    (
+        codes::CLAWBOT_SEND_UNSUPPORTED,
+        400,
+        "clawbot_send_unsupported",
     ),
     (
         codes::COMPLETED_UPLOAD_RETRY_NOT_ADMITTED,
@@ -364,7 +370,13 @@ pub(super) const RECORDED: &[(ErrorCode, u16, &str)] = &[
         500,
         "operation_failed",
     ),
+    (codes::FILE_UPLOAD_CONTINUE_EXPIRED, 500, "operation_failed"),
     (codes::FILE_UPLOAD_PENDING, 409, "file_upload_pending"),
+    (
+        codes::FILE_UPLOAD_RESERVATION_REJECTED,
+        500,
+        "operation_failed",
+    ),
     (codes::FOLD_REQUIRES_MUTE, 409, "fold_requires_mute"),
     (codes::FORBIDDEN, 403, "forbidden"),
     (codes::FORWARD_DISABLED, 403, "forward_disabled"),
@@ -647,6 +659,12 @@ pub(super) const RECORDED: &[(ErrorCode, u16, &str)] = &[
         400,
         "invalid_quote_reference",
     ),
+    (codes::INVALID_RAW_RPC_BODY, 400, "invalid_raw_rpc_body"),
+    (
+        codes::INVALID_RAW_RPC_REQUEST,
+        400,
+        "invalid_raw_rpc_request",
+    ),
     (
         codes::INVALID_READ_NOTIFICATION_STATE,
         400,
@@ -712,6 +730,11 @@ pub(super) const RECORDED: &[(ErrorCode, u16, &str)] = &[
         codes::INVALID_TRANSLATION_LANGUAGE,
         400,
         "invalid_translation_language",
+    ),
+    (
+        codes::INVALID_UNSAFE_PROJECTION,
+        400,
+        "invalid_unsafe_projection",
     ),
     (codes::INVALID_UPLOAD_FILENAME, 400, "invalid_request"),
     (codes::INVALID_VIDEO_DURATION, 400, "invalid_request"),
@@ -789,6 +812,7 @@ pub(super) const RECORDED: &[(ErrorCode, u16, &str)] = &[
     (codes::MEDIA_SOURCE_CHANGED, 409, "media_source_changed"),
     (codes::MEDIA_SOURCE_LIMIT, 500, "operation_failed"),
     (codes::MEDIA_SOURCE_MISSING, 500, "operation_failed"),
+    (codes::MEDIA_STORAGE_FULL, 500, "operation_failed"),
     (codes::MEDIA_STORAGE_UNSAFE, 409, "media_storage_unsafe"),
     (
         codes::MEDIA_VOICE_LENGTH_MISSING,
