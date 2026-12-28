@@ -155,6 +155,8 @@ fn settings_outside_the_copy_show_on_the_next_call() {
     store.set_account_alias("one", "personal").unwrap();
     let settings = AccountSettings {
         auto_download_max_bytes: 0,
+        auto_accept_transfers: false,
+        auto_open_red_packets: false,
     };
     store.set_account_settings("one", &settings).unwrap();
     let keys = temp.path().join("keys.json");

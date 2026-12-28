@@ -862,6 +862,8 @@ export const scenes = [
       await page.getByRole("tab", { name: /^Accounts/ }).click();
       await expect(page.getByText(SPARE.alias)).toBeVisible();
       await expect(page.getByText("Automatic downloads")).toBeVisible();
+      await expect(page.getByRole("switch", { name: "Auto-accept transfers" })).toHaveAttribute("aria-checked", "false");
+      await expect(page.getByRole("switch", { name: "Auto-open red packets" })).toHaveAttribute("aria-checked", "false");
     },
     // The hub address carries the scenes server's port, and cache totals depend on what was opened.
     mask: (page) => [page.getByText(/^http:\/\/127\.0\.0\.1:\d+$/), page.locator(".cache-usage")],

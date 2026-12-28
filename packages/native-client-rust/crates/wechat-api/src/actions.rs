@@ -55,17 +55,50 @@ async fn update_settings(
     State(app): State<App>,
     Extension(c): Extension<Claims>,
     Path(a): Path<String>,
-    Json(input): Json<wechat_store::AccountSettings>,
+    Json(input): Json<wechat_store::AccountSettingsUpdate>,
 ) -> ApiResult<Json<wechat_store::AccountSettings>> {
-    c.require(Some(&a), "media")?;
     let _guard = app.core.lock_account(&a).await?;
-    app.core.store.set_account_settings(&a, &input)?;
-    let event = wechat_store::AccountSettingsUpdatedEvent {
-        account_id: a.clone(),
-        settings: input,
+    let store = app.core.store.clone();
+    let account = a.clone();
+    let previous = work(move || store.account_settings(&account)).await?;
+    let payment_automation_changed = input
+        .auto_accept_transfers
+        .is_some_and(|value| value != previous.auto_accept_transfers)
+        || input
+            .auto_open_red_packets
+            .is_some_and(|value| value != previous.auto_open_red_packets);
+    c.require(
+        Some(&a),
+        if payment_automation_changed {
+            "admin"
+        } else {
+            "media"
+        },
+    )?;
+    let settings = wechat_store::AccountSettings {
+        auto_download_max_bytes: input
+            .auto_download_max_bytes
+            .unwrap_or(previous.auto_download_max_bytes),
+        auto_accept_transfers: input
+            .auto_accept_transfers
+            .unwrap_or(previous.auto_accept_transfers),
+        auto_open_red_packets: input
+            .auto_open_red_packets
+            .unwrap_or(previous.auto_open_red_packets),
     };
-    app.core.store.append_event(&a, &event)?;
-    Ok(Json(app.core.store.account_settings(&a)?))
+    let store = app.core.store.clone();
+    let account = a.clone();
+    work(move || {
+        store.set_account_settings(&account, &settings)?;
+        let event = wechat_store::AccountSettingsUpdatedEvent {
+            account_id: account.clone(),
+            settings,
+        };
+        store.append_event(&account, &event)?;
+        store.account_settings(&account)
+    })
+    .await
+    .map(Json)
 }
 pub(super) async fn update_account(
     State(app): State<App>,

@@ -79,7 +79,7 @@ pub use retention::{
 };
 use rusqlite::{params, Connection};
 use serde::{Deserialize, Serialize};
-pub use settings::AccountSettings;
+pub use settings::{AccountSettings, AccountSettingsUpdate};
 pub use storage_usage::{
     read_storage_usage, runtime_family_name, BlockedControlCount, SkippedControlCount,
     StorageCount, StorageUsage,
@@ -258,7 +258,7 @@ pub struct Account {
 }
 
 /// The `registry.sqlite` schema version after every migration.
-pub const REGISTRY_SCHEMA_VERSION: i64 = 5;
+pub const REGISTRY_SCHEMA_VERSION: i64 = 6;
 
 /// An open `control.sqlite` SQLite connection paired with the pinned admission
 /// descriptors that must outlive it on Unix (field order closes `db` first).
@@ -525,6 +525,11 @@ impl Store {
         if version < 5 {
             db.execute_batch(include_str!(
                 "../migrations/registry/V005__access_token_metadata.sql"
+            ))?;
+        }
+        if version < 6 {
+            db.execute_batch(include_str!(
+                "../migrations/registry/V006__automatic_payment_actions.sql"
             ))?;
         }
         let server_id = db.query_row(

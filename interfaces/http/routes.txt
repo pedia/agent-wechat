@@ -2,8 +2,10 @@
 # Run `pnpm interfaces` after changing a route or payload. Format: ITEM | ATTRIBUTES | DOC
 # `route` rows give the token scope, payloads and an SDK type where the TypeScript SDK declares one. A payload is `untyped` when the handler builds JSON by hand.
 # `request` and `response` rows list the fields of each typed payload. A type that the SDK declares but the handler does not return is listed too. Query strings are request fields.
-request AccountSettings | object, rejects unknown fields | Hub policy; this is never written into an official WeChat profile.
-request AccountSettings.autoDownloadMaxBytes | integer, required, min 0, format uint64 | Largest advertised size in bytes that the daemon downloads automatically for this account, from 0 to 536870912. Thumbnails and voice notes are always downloaded, and 0 limits automatic downloads to those; the default is 52428800.
+request AccountSettingsUpdate | object, rejects unknown fields | Fields that can be changed on an account's settings resource.
+request AccountSettingsUpdate.autoDownloadMaxBytes | integer, nullable, min 0, format uint64 | Largest advertised size in bytes to download automatically, from 0 to 536870912.
+request AccountSettingsUpdate.autoAcceptTransfers | boolean, nullable | Whether to accept every incoming pending transfer automatically.
+request AccountSettingsUpdate.autoOpenRedPackets | boolean, nullable | Whether to open eligible ordinary red packets automatically.
 request AddCustomStickerRequest | object, rejects unknown fields | Save a prepared or received sticker; this does not send a chat message.
 request AddCustomStickerRequest.source | object, required | Owned source, validated before the asynchronous operation is admitted.
 request AddCustomStickerRequest.source.assetId | string, required, when kind message | Original sticker asset belonging to that message.
@@ -570,7 +572,9 @@ request UpdateAccountRequest | object, rejects unknown fields | Request to chang
 request UpdateAccountRequest.alias | string, nullable | The new alias.
 request UpdateAccountRequest.autoConnect | boolean, nullable | Whether the account connects automatically when the daemon starts.
 response AccountSettings | object | Hub policy; this is never written into an official WeChat profile.
+response AccountSettings.autoAcceptTransfers | boolean, required | Accept every incoming pending transfer automatically after it arrives. Disabled by default.
 response AccountSettings.autoDownloadMaxBytes | integer, required, min 0, format uint64 | Largest advertised size in bytes that the daemon downloads automatically for this account, from 0 to 536870912. Thumbnails and voice notes are always downloaded, and 0 limits automatic downloads to those; the default is 52428800.
+response AccountSettings.autoOpenRedPackets | boolean, required | Open eligible ordinary red packets automatically after they arrive. Disabled by default.
 response CallSnapshot | object | The state of calling for one account, as returned by the HTTP snapshot route. The `hello` event carries the same fields.
 response CallSnapshot.audioFormat | object, required | The PCM format used for call audio.
 response CallSnapshot.audioFormat.channels | integer, required, min 0, max 255, format uint8 | Number of interleaved channels.
@@ -3940,7 +3944,7 @@ route PATCH /v1/accounts/{a}/favorites/{id} | scope admin, request FavoriteTagsU
 route PATCH /v1/accounts/{a}/groups/{id} | scope admin, idempotency key optional, request NativeGroupUpdate, response NativeOperation, status 202, sdk response NativeOperation | Change one group setting: rename it, set your private remark for it, or save it to or remove it from Contacts. Renaming needs an Idempotency-Key, since each rename posts a notice in the chat; a remark or save-to-contacts change ignores it.
 route PATCH /v1/accounts/{a}/moments/{id} | scope send, request MomentUpdate, response Moment, sdk request MomentUpdate, sdk response Moment | Pin this account's own post to the top of its album, or take its pin away. Takes no idempotency key: repeating it leaves the same state.
 route PATCH /v1/accounts/{a}/profile | scope admin, request OwnProfilePatchInput, response OwnProfileView, sdk request OwnProfilePatchInput, sdk response OwnProfileView | Update one or more personal profile fields (nickname, gender, region, signature, pat suffix) on WeChat and project the refreshed result. Takes no idempotency key; repeating sets the same values.
-route PATCH /v1/accounts/{a}/settings | scope media, request AccountSettings, response AccountSettings, sdk request AccountSettings, sdk response AccountSettings | Replace the account settings, such as the largest file to download automatically.
+route PATCH /v1/accounts/{a}/settings | scope varies, request AccountSettingsUpdate, response AccountSettings, sdk request AccountSettingsUpdate, sdk response AccountSettings | Update account settings. Changing automatic transfer acceptance or red-packet opening requires admin scope. Scope: Requires media to update download settings; requires admin to change payment automation settings.
 route POST /v1/accounts | scope admin, request CreateAccountRequest, response untyped, status 201 | Register a new account, optionally with an ID and alias. The token must cover every account.
 route POST /v1/accounts/{a}/auth/disconnect | scope login, response untyped | Close the connection to WeChat but keep the saved login trust.
 route POST /v1/accounts/{a}/auth/login | scope login, idempotency key optional, request LoginRequest, response NativeOperation, status 202, sdk request LoginRequest, sdk response NativeOperation | Start signing the account in with a saved device or a QR code. Poll the returned operation.

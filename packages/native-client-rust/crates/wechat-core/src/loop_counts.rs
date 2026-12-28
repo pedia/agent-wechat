@@ -25,6 +25,8 @@ pub enum LoopKind {
     PushHeartbeat,
     /// An account's received-media loop: one pass admits received media.
     ReceivedMedia,
+    /// An account's automatic payment-action loop.
+    AutoPayment,
     /// An `/events/stream` consumer: one pass reads the new events.
     EventStream,
     /// An `/unsafe/pushes/stream` consumer: one pass serves pending or live pushes.
@@ -39,6 +41,7 @@ impl LoopKind {
             Self::Push => "push",
             Self::PushHeartbeat => "pushHeartbeat",
             Self::ReceivedMedia => "receivedMedia",
+            Self::AutoPayment => "autoPayment",
             Self::EventStream => "eventStream",
             Self::UnsafePushStream => "unsafePushStream",
         }
@@ -400,6 +403,7 @@ mod tests {
         assert!(counts.busy.is_empty() && counts.running.is_empty());
         assert_eq!(counts.started.values().sum::<u64>(), 3);
         assert_eq!(LoopKind::ReceivedMedia.to_string(), "receivedMedia");
+        assert_eq!(LoopKind::AutoPayment.to_string(), "autoPayment");
         assert!(core.sync_counts().is_empty());
         core.count_sync(SyncWork::SyncBatch);
         core.count_sync(SyncWork::SyncBatch);

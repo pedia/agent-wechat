@@ -196,7 +196,7 @@ impl Core {
             .filter(|id| *id != 0)
             .context(codes::RED_PACKET_TARGET_UNAVAILABLE)?;
         let fields = crate::payments::stored_red_packet(&target)
-            .filter(|fields| fields.scene == 1002)
+            .filter(|fields| fields.scene == crate::payments::ORDINARY_RED_PACKET_SCENE)
             .context(codes::RED_PACKET_TARGET_UNAVAILABLE)?;
         let red_packet = RedPacketRef {
             send_id: fields.send_id,

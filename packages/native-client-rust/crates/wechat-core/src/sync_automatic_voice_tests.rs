@@ -26,6 +26,8 @@ fn received_media_uses_each_advertised_variant_size_and_keeps_thumbnails_automat
             "one",
             &wechat_store::AccountSettings {
                 auto_download_max_bytes: 100,
+                auto_accept_transfers: false,
+                auto_open_red_packets: false,
             },
         )
         .unwrap();
@@ -69,6 +71,8 @@ fn lowering_the_limit_before_admission_prevents_a_pending_automatic_transfer() {
             "one",
             &wechat_store::AccountSettings {
                 auto_download_max_bytes: 0,
+                auto_accept_transfers: false,
+                auto_open_red_packets: false,
             },
         )
         .unwrap();

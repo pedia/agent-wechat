@@ -106,6 +106,55 @@ fn updates(store: &Store) -> Vec<Value> {
 }
 
 #[test]
+fn automatic_payment_classification_only_matches_incoming_supported_payments() {
+    let (_temporary, _store, core) = fixture();
+    let incoming_transfer = transfer("peer", ME, 1, LATER, 701, 100);
+    apply(&core, &incoming_transfer, "incoming-transfer");
+    let transfer_id = by_server(&core, "peer", 701)["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let target = core
+        .profile_reader("one")
+        .unwrap()
+        .message(&crate::source_message_id(&transfer_id).unwrap(), Some(ME))
+        .unwrap();
+    assert_eq!(
+        crate::payments::incoming_payment_action(&target),
+        Some(crate::payments::IncomingPaymentAction::AcceptTransfer)
+    );
+
+    let incoming_packet = red_packet("peer", "peer", ME, 702, "packet-1");
+    apply(&core, &incoming_packet, "incoming-packet");
+    let packet_id = by_server(&core, "peer", 702)["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let target = core
+        .profile_reader("one")
+        .unwrap()
+        .message(&crate::source_message_id(&packet_id).unwrap(), Some(ME))
+        .unwrap();
+    assert_eq!(
+        crate::payments::incoming_payment_action(&target),
+        Some(crate::payments::IncomingPaymentAction::OpenRedPacket)
+    );
+
+    let outgoing_transfer = transfer(ME, "peer", 1, LATER, 703, 100);
+    apply(&core, &outgoing_transfer, "outgoing-transfer");
+    let outgoing_id = by_server(&core, "peer", 703)["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let target = core
+        .profile_reader("one")
+        .unwrap()
+        .message(&crate::source_message_id(&outgoing_id).unwrap(), Some(ME))
+        .unwrap();
+    assert_eq!(crate::payments::incoming_payment_action(&target), None);
+}
+
+#[test]
 fn an_expired_transfer_shows_its_status_and_notice_to_payer_and_receiver() {
     for (from, to, kind, notice) in [
         // The payer sees type 25's notice; the receiver only sees the status.

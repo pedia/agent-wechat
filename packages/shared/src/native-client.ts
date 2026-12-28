@@ -57,6 +57,7 @@ export type NativeTextSendOptions = { quote?: QuoteSendReference; mentions?: Tex
 export type NativeTextMentionOptions = NativeTextSendOptions & { mentions: TextMentions };
 import type {
   AccountSettings,
+  AccountSettingsUpdate,
   FavoriteMediaTransferRequest,
   LoginRequest,
   MediaAsset,
@@ -184,9 +185,9 @@ export class NativeWeChatClient extends NativeProfileMethods {
   accountSettings(accountId: string, signal?: AbortSignal): Promise<AccountSettings> {
     return this.request(`v1/accounts/${id(accountId)}/settings`, { signal });
   }
-  updateAccountSettings(accountId: string, settings: AccountSettings, signal?: AbortSignal): Promise<AccountSettings> {
-    if (!Number.isSafeInteger(settings.autoDownloadMaxBytes) || settings.autoDownloadMaxBytes < 0 || settings.autoDownloadMaxBytes > NATIVE_MAX_SOURCE_BYTES)
-      throw new Error("Invalid automatic download limit");
+  updateAccountSettings(accountId: string, settings: AccountSettingsUpdate, signal?: AbortSignal): Promise<AccountSettings> {
+    const limit = settings.autoDownloadMaxBytes;
+    if (limit != null && (!Number.isSafeInteger(limit) || limit < 0 || limit > NATIVE_MAX_SOURCE_BYTES)) throw new Error("Invalid automatic download limit");
     return this.request(`v1/accounts/${id(accountId)}/settings`, { method: "PATCH", body: JSON.stringify(settings), signal });
   }
   capabilities(accountId: string): Promise<Record<string, unknown>> {

@@ -113,18 +113,21 @@ impl Core {
         Ok(())
     }
 
-    /// Whether received media may start transfers now: the daemon is not
-    /// stopping and the account is connected, validated by this daemon and not
-    /// suspended. Reads only.
-    fn received_media_admissible(&self, account: &str) -> Result<bool> {
+    pub(crate) fn account_is_validated_and_connected(&self, account: &str) -> Result<bool> {
         Ok(!self.stopping.load(Ordering::SeqCst)
-            && !self.media_network_suspended(account)?
             && self.store.runtime(account, "desired")?.as_deref() == Some(b"connected")
             && self
                 .store
                 .runtime(account, "validated-generation")?
                 .as_deref()
                 == Some(self.ownership_generation.as_bytes()))
+    }
+
+    /// Whether received media may start transfers now: the account is
+    /// connected and validated by this daemon, and media is not suspended.
+    pub(crate) fn received_media_admissible(&self, account: &str) -> Result<bool> {
+        Ok(self.account_is_validated_and_connected(account)?
+            && !self.media_network_suspended(account)?)
     }
 
     pub(crate) fn admit_received_media(self: &Arc<Self>, account: &str) -> Result<usize> {

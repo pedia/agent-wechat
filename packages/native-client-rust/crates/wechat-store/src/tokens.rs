@@ -548,6 +548,14 @@ mod tests {
                 "../migrations/registry/V004__media_download_settings.sql"
             ))
             .unwrap();
+            db.execute_batch(include_str!(
+                "../migrations/registry/V005__access_token_metadata.sql"
+            ))
+            .unwrap();
+            db.execute_batch(include_str!(
+                "../migrations/registry/V006__automatic_payment_actions.sql"
+            ))
+            .unwrap();
             db.execute(
                 "INSERT INTO access_tokens(id,name,digest,accounts_json,scopes_json,expires_at,revoked) \
                  VALUES('legacy-1','Legacy','digest-1','[\"*\"]','[\"read\"]',NULL,0)",

@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { NativeApiError } from "@agent-wechat/shared";
 import { AccountNotifications } from "./account-notifications.tsx";
+import { AutoPaymentSettings } from "./auto-payment-settings.tsx";
 import type { Connection } from "./connection.ts";
 import { richText, t } from "./i18n.ts";
 import { LocalCacheSettings } from "./local-cache-settings.tsx";
@@ -200,6 +201,15 @@ export function AccountSettings({
             onOpenGeneral={onOpenGeneral}
           />
           <LocalCacheSettings connection={connection} account={account.id} />
+        </div>
+      </div>
+
+      <div className="settings-group">
+        <div className="settings-group-header">
+          <span className="settings-group-eyebrow">{t("accountSettings.autoPaymentTitle")}</span>
+        </div>
+        <div className="settings-card">
+          <AutoPaymentSettings connection={connection} account={account.id} />
         </div>
       </div>
 

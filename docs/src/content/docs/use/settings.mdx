@@ -1,14 +1,14 @@
 ---
 title: Change language, notifications and downloads
-description: Set the app language, desktop notifications and the size limit for automatic downloads.
+description: Set the app language, desktop notifications, automatic downloads and payment actions.
 ---
 
 import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 
 Open **Settings** in the app to manage device preferences under **General** (appearance,
 language, chat font size, call devices and preview, and desktop notifications), per-account
-settings under **Accounts** (account name, automatic downloads, per-account notifications and
-local cache), scoped [API tokens](/api/tokens/) and the hub owner key under **Access keys**,
+settings under **Accounts** (account name, automatic downloads, automatic payment actions,
+per-account notifications and local cache), scoped [API tokens](/api/tokens/) and the hub owner key under **Access keys**,
 and hub connections under **Hubs**. Automatic downloads can also be set from the
 CLI or HTTP API.
 
@@ -114,6 +114,44 @@ Reading needs the `read` scope. Changing the setting needs `media`.
 
 Changes apply to new attachments. Running transfers and files already downloaded are
 not affected.
+
+## Automatic payment actions
+
+Under **Settings → Accounts**, select an account to enable either action:
+
+- **Auto-accept transfers** accepts every incoming pending transfer, from any sender and
+  with no amount limit. Accepting a transfer moves money.
+- **Auto-open red packets** opens eligible ordinary red packets when received.
+
+Both switches are off by default. When enabled, the hub acts on new live messages while
+the account is connected; the app does not need to stay open. If an action is refused or
+its result is uncertain, the hub does not automatically retry it.
+
+<Tabs syncKey="client">
+<TabItem label="App">
+
+Open **Settings → Accounts**, select the account, then turn on the switch for the action
+you want. Turning off a switch prevents later messages from starting that automation;
+an action already in progress may finish.
+
+</TabItem>
+<TabItem label="HTTP API">
+
+Update one setting at a time with `PATCH /v1/accounts/{account}/settings`:
+
+```sh
+curl -X PATCH "$BASE/v1/accounts/$ACCOUNT/settings" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"autoAcceptTransfers": true}'
+```
+
+Use `autoOpenRedPackets` to enable opening red packets, or set either field to `false`
+to disable it. Reading settings needs `read`; changing either automatic payment action
+needs `admin`.
+
+</TabItem>
+</Tabs>
 
 ## Personal profile
 

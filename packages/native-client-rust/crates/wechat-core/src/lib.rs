@@ -192,6 +192,7 @@ mod pats;
 mod recall_window;
 pub use pats::PatSendRequest;
 pub use recall_window::{RecallExpired, RecallLimit};
+mod auto_payment;
 mod payments;
 mod peer_classification;
 #[cfg(test)]
