@@ -18,6 +18,13 @@ use wechat_protocol::wire::AddMessage;
 
 const MAX_XML_BYTES: usize = 128 * 1024;
 const MAX_NOTICE_BYTES: usize = 8 * 1024;
+pub(crate) const ORDINARY_RED_PACKET_SCENE: i64 = 1002;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum IncomingPaymentAction {
+    AcceptTransfer,
+    OpenRedPacket,
+}
 
 fn document(text: &str) -> Option<roxmltree::Document<'_>> {
     if text.len() > MAX_XML_BYTES {
@@ -439,6 +446,17 @@ pub(crate) fn stored_red_packet(message: &Message) -> Option<RedPacketFields> {
         PaymentFields::RedPacket(fields) => Some(fields),
         PaymentFields::Transfer(_) => None,
     }
+}
+pub(crate) fn incoming_payment_action(message: &Message) -> Option<IncomingPaymentAction> {
+    if message.outgoing == Some(true) {
+        return None;
+    }
+    if stored_transfer(message).is_some() {
+        return Some(IncomingPaymentAction::AcceptTransfer);
+    }
+    stored_red_packet(message)
+        .is_some_and(|fields| fields.scene == ORDINARY_RED_PACKET_SCENE)
+        .then_some(IncomingPaymentAction::OpenRedPacket)
 }
 /// Whether a message row is a transfer or red packet.
 pub(crate) fn payment_message(message: &Message) -> bool {

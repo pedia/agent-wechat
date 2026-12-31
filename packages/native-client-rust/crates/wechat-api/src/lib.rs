@@ -2545,7 +2545,8 @@ mod tests {
         let (_temp, core, app) = setup();
         let read = "synthetic-read-policy-token-123456";
         let media = "synthetic-media-policy-token-123456";
-        for (token, scope) in [(read, "read"), (media, "media")] {
+        let admin = "synthetic-admin-policy-token-123456";
+        for (token, scope) in [(read, "read"), (media, "media"), (admin, "admin")] {
             core.store
                 .issue_token(
                     scope,
@@ -2560,6 +2561,8 @@ mod tests {
         let (status, settings) = call(app.clone(), "GET", path, Some(read), None).await;
         assert_eq!(status, StatusCode::OK);
         assert_eq!(settings["autoDownloadMaxBytes"], 52_428_800);
+        assert_eq!(settings["autoAcceptTransfers"], false);
+        assert_eq!(settings["autoOpenRedPackets"], false);
         assert_eq!(
             call(
                 app.clone(),
@@ -2594,6 +2597,30 @@ mod tests {
         .await;
         assert_eq!(status, StatusCode::OK);
         assert_eq!(settings["autoDownloadMaxBytes"], 0);
+        assert_eq!(
+            call(
+                app.clone(),
+                "PATCH",
+                path,
+                Some(media),
+                Some(json!({"autoAcceptTransfers":true}))
+            )
+            .await
+            .0,
+            StatusCode::FORBIDDEN
+        );
+        let (status, settings) = call(
+            app.clone(),
+            "PATCH",
+            path,
+            Some(admin),
+            Some(json!({"autoAcceptTransfers":true,"autoOpenRedPackets":true})),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(settings["autoDownloadMaxBytes"], 0);
+        assert_eq!(settings["autoAcceptTransfers"], true);
+        assert_eq!(settings["autoOpenRedPackets"], true);
         assert_eq!(
             core.store
                 .account_settings("two")

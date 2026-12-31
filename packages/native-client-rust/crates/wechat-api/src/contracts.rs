@@ -1065,6 +1065,7 @@ pub fn typescript() -> String {
         NativeIdentity::decl(),
         NativeStatus::decl(),
         wechat_store::AccountSettings::decl(),
+        wechat_store::AccountSettingsUpdate::decl(),
         wechat_store::StorageUsage::decl(),
         wechat_store::TokenScope::decl(),
         crate::tokens::NativeTokenKind::decl(),

@@ -22,11 +22,51 @@
             "format": "uint64",
             "minimum": 0,
             "type": "integer"
+          },
+          "autoAcceptTransfers": {
+            "description": "Accept every incoming pending transfer automatically after it arrives. Disabled by default.",
+            "type": "boolean"
+          },
+          "autoOpenRedPackets": {
+            "description": "Open eligible ordinary red packets automatically after they arrive. Disabled by default.",
+            "type": "boolean"
           }
         },
         "required": [
-          "autoDownloadMaxBytes"
+          "autoDownloadMaxBytes",
+          "autoAcceptTransfers",
+          "autoOpenRedPackets"
         ],
+        "type": "object"
+      },
+      "AccountSettingsUpdate": {
+        "additionalProperties": false,
+        "description": "Fields that can be changed on an account's settings resource.",
+        "properties": {
+          "autoDownloadMaxBytes": {
+            "description": "Largest advertised size in bytes to download automatically, from 0 to 536870912.",
+            "format": "uint64",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "autoAcceptTransfers": {
+            "description": "Whether to accept every incoming pending transfer automatically.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "autoOpenRedPackets": {
+            "description": "Whether to open eligible ordinary red packets automatically.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
         "type": "object"
       },
       "AddCustomStickerRequest": {
@@ -28501,7 +28541,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AccountSettings"
+                "$ref": "#/components/schemas/AccountSettingsUpdate"
               }
             }
           },
@@ -28525,20 +28565,16 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "security": [
-          {
-            "bearer": [
-              "media"
-            ]
-          }
-        ],
-        "summary": "Replace the account settings, such as the largest file to download automatically.",
+        "security": [],
+        "summary": "Update account settings. Changing automatic transfer acceptance or red-packet opening requires admin scope.",
         "tags": [
           "accounts"
         ],
+        "x-agent-wechat-scope": "depends on the request",
+        "x-agent-wechat-scope-note": "Requires media to update download settings; requires admin to change payment automation settings.",
         "x-agent-wechat-sdk-request": [
           {
-            "$ref": "#/components/schemas/AccountSettings"
+            "$ref": "#/components/schemas/AccountSettingsUpdate"
           }
         ],
         "x-agent-wechat-sdk-response": [

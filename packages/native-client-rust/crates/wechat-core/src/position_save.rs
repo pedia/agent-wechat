@@ -250,7 +250,7 @@ impl Core {
     /// Log that `what` failed for the account, unless the same failure was
     /// logged a short while ago. The text starts with the error's code if it
     /// has one.
-    pub(super) fn log_failure(&self, account: &str, what: &'static str, error: &anyhow::Error) {
+    pub(crate) fn log_failure(&self, account: &str, what: &'static str, error: &anyhow::Error) {
         let reason = format!("{error:#}");
         let Ok(mut logged) = self.logged_failures.lock() else {
             return;

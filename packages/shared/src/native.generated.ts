@@ -3849,7 +3849,28 @@ export type AccountSettings = {
  * from 0 to 536870912. Thumbnails and voice notes are always downloaded, and 0 limits
  * automatic downloads to those; the default is 52428800.
  */
-autoDownloadMaxBytes: number, };
+autoDownloadMaxBytes: number,
+/**
+ * Accept every incoming pending transfer automatically after it arrives. Disabled by default.
+ */
+autoAcceptTransfers: boolean,
+/**
+ * Open eligible ordinary red packets automatically after they arrive. Disabled by default.
+ */
+autoOpenRedPackets: boolean, };
+export type AccountSettingsUpdate = {
+/**
+ * Largest advertised size in bytes to download automatically, from 0 to 536870912.
+ */
+autoDownloadMaxBytes?: number | null,
+/**
+ * Whether to accept every incoming pending transfer automatically.
+ */
+autoAcceptTransfers?: boolean | null,
+/**
+ * Whether to open eligible ordinary red packets automatically.
+ */
+autoOpenRedPackets?: boolean | null, };
 export type StorageUsage = {
 /**
  * Total allocated size of `control.sqlite` in bytes.

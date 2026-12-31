@@ -189,6 +189,8 @@ pub static RUNTIME_KINDS: &[RuntimeKind] = &[
     // Account state, cursors and publication journals.
     singleton("account-state", "Sealed account credentials."),
     singleton("account-sync-store-create", "Sealed parameters for creating the sync store; removed once it exists."),
+    singleton("auto-red-packet-cursor", "Last event handled by automatic red-packet opening; reset when enabled."),
+    singleton("auto-transfer-cursor", "Last event handled by automatic transfer acceptance; reset when enabled."),
     singleton("auto-connect", "Whether the account connects when the daemon starts."),
     singleton("clawbot-caught-up", "Catch-up of the ClawBot message stream after the daemon started has finished."),
     singleton("clawbot-received-position", "Sealed position in the ClawBot message stream (CGI 3673), sent with the next request."),

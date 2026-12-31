@@ -14,7 +14,9 @@ event account.push | diagnostic, data untyped | The persistent connection to WeC
 event account.settings_updated | consumer, data AccountSettingsUpdatedEvent | The account's daemon settings were changed.
 event account.settings_updated.accountId | string, required | ID of the account.
 event account.settings_updated.settings | object, required | The settings as they were saved.
+event account.settings_updated.settings.autoAcceptTransfers | boolean, required | Accept every incoming pending transfer automatically after it arrives. Disabled by default.
 event account.settings_updated.settings.autoDownloadMaxBytes | integer, required, min 0, format uint64 | Largest advertised size in bytes that the daemon downloads automatically for this account, from 0 to 536870912. Thumbnails and voice notes are always downloaded, and 0 limits automatic downloads to those; the default is 52428800.
+event account.settings_updated.settings.autoOpenRedPackets | boolean, required | Open eligible ordinary red packets automatically after they arrive. Disabled by default.
 event account.updated | consumer, data AccountUpdatedEvent | The account's sign-in or connection state changed.
 event account.updated.accountId | string, required | ID of the account.
 event account.updated.authentication | string | The account's new sign-in state, such as `logged_out` or `saved_unvalidated`, when it changed. Omitted otherwise.

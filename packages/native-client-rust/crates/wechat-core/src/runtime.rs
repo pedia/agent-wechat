@@ -2461,6 +2461,7 @@ impl Core {
                 .clear_runtime(&account.id, clawbot_sync::CAUGHT_UP)?;
             self.start_push_worker(&account.id)?;
             self.start_received_media_worker(&account.id);
+            self.start_auto_payment_worker(&account.id);
             self.spawn_account_worker(account.id);
         }
         Ok(())
